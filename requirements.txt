@@ -1,0 +1,17 @@
+langchain-google-vertexai
+langgraph
+langchain-core
+langsmith
+google-cloud-aiplatform
+google-cloud-bigquery
+google-cloud-firestore
+google-cloud-logging
+google-cloud-secret-manager
+google-cloud-iam
+google-cloud-resource-manager
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+python-dotenv
+pytest

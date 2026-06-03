@@ -1,0 +1,57 @@
+substitutions:
+  _SERVICE_NAME: compliance-auditor
+  _REGION: us-central1
+  _SERVICE_ACCOUNT: compliance-auditor-sa
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    id: build-image
+    args:
+      - build
+      - -t
+      - gcr.io/$PROJECT_ID/${_SERVICE_NAME}:$COMMIT_SHA
+      - -t
+      - gcr.io/$PROJECT_ID/${_SERVICE_NAME}:latest
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    id: push-image
+    args:
+      - push
+      - --all-tags
+      - gcr.io/$PROJECT_ID/${_SERVICE_NAME}
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    id: deploy-cloud-run
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE_NAME}
+      - --image
+      - gcr.io/$PROJECT_ID/${_SERVICE_NAME}:$COMMIT_SHA
+      - --region
+      - ${_REGION}
+      - --platform
+      - managed
+      - --service-account
+      - ${_SERVICE_ACCOUNT}@$PROJECT_ID.iam.gserviceaccount.com
+      - --memory
+      - 2Gi
+      - --cpu
+      - "2"
+      - --max-instances
+      - "10"
+      - --min-instances
+      - "1"
+      - --port
+      - "8080"
+      - --no-allow-unauthenticated
+      - --ingress
+      - internal-and-cloud-load-balancing
+      - --set-env-vars
+      - GCP_PROJECT_ID=$PROJECT_ID,GCP_REGION=${_REGION},VERTEX_AI_MODEL=gemini-1.5-pro,LANGCHAIN_TRACING_V2=true,LANGCHAIN_PROJECT=compliance-auditor,ENVIRONMENT=production
+
+images:
+  - gcr.io/$PROJECT_ID/${_SERVICE_NAME}:$COMMIT_SHA
+  - gcr.io/$PROJECT_ID/${_SERVICE_NAME}:latest
